@@ -1,0 +1,16 @@
+# The Hermit
+
+A quiet little survival game in a single HTML file.
+
+You are a hermit in the woods. Gather sticks to feed your campfire, survive the first night, then build up: stash sticks and stones, craft an axe, chop wood, find a pot, gather and boil water, craft a fishing pole, and catch and cook fish — while keeping your fire, food, and water up as the days cycle.
+
+## Play
+
+Open the live site (GitHub Pages) or just open `index.html` in any browser. No install, no dependencies.
+
+- **Tap / click** to begin — headphones help, it has ambient generative music
+- **Move:** Arrow keys or A/D on desktop; on-screen ◀ ▶ buttons on touch screens
+- **Act:** E / Space / Enter, or tap the action buttons that appear (Pick up stick, Stash, Craft Axe, Chop, Go Fishing, Cook fish, Boil water, Feed fire…)
+- **Inventory:** button in the top corner once you have a bag
+
+Made by Thomas.
