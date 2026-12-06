@@ -8,6 +8,8 @@ You are a hermit in the woods. Gather sticks to feed your campfire, survive the 
 
 Open the live site (GitHub Pages) or just open `index.html` in any browser. No install, no dependencies.
 
+**Full screen on a phone:** a website can't hide the browser's own address bar while it's open in a browser tab (especially on iPhone). For true full screen, open the live site in Safari, tap Share -> Add to Home Screen, then launch The Hermit from the home-screen icon — it opens full-screen in landscape with no browser bars. On Android/desktop Chrome, tapping to begin (or the ⛶ button) requests real fullscreen.
+
 - **Tap / click** to begin — headphones help, it has ambient generative music
 - **Move:** Arrow keys or A/D on desktop; on-screen ◀ ▶ buttons on touch screens
 - **Act:** E / Space / Enter, or tap the action buttons that appear (Pick up stick, Stash, Craft Axe, Chop, Go Fishing, Cook fish, Boil water, Feed fire…)

@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>The Hermit</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="The Hermit">
+<meta name="theme-color" content="#07090b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <style>
 :root{--bg:#07090b;--ink:#d8d2c0}
 html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:Georgia,'Times New Roman',serif}
@@ -25,8 +33,8 @@ canvas{display:block;width:100%;height:100%}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="pad"><button id="bl">◀</button><button id="br">▶</button></div>
-<button id="mute" aria-label="Toggle sound">🔊</button><div id="act"></div><button id="invb">Inventory</button><div id="invp"></div>
-<div id="title"><h1>THE HERMIT</h1><p>Tap to begin. Headphones help.</p></div>
+<button id="mute" aria-label="Toggle sound">🔊</button><button id="fsb" aria-label="Full screen" style="position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:76px;background:none;border:0;color:#ffffff80;font-size:19px;display:none">⛶</button><div id="act"></div><button id="invb">Inventory</button><div id="invp"></div>
+<div id="title"><h1>THE HERMIT</h1><p>Tap to begin. Headphones help.</p><p style="margin-top:1.2em;font-size:13px;opacity:.35">For true full screen: open in Safari, Share &#8594; Add to Home Screen, then launch it from there.</p></div>
 <div id="rotate"><div class="ric">📱</div><h2>ROTATE TO LANDSCAPE</h2><p>The Hermit is played sideways.</p></div>
 <script>
 const cv=document.getElementById('c'),cx=cv.getContext('2d'),dk=document.createElement('canvas'),dx=dk.getContext('2d');
@@ -65,6 +73,7 @@ addEventListener('keydown',e=>{if(e.key=='e'||e.key==' '||e.key=='Enter')doAct(0
 addEventListener('keyup',e=>{if(e.key=='ArrowLeft'||e.key=='a')keyL=0;if(e.key=='ArrowRight'||e.key=='d')keyR=0});
 [['bl','L'],['br','R']].forEach(([id,k])=>{const b=document.getElementById(id),set=v=>{k=='L'?keyL=v:keyR=v};
  b.addEventListener('pointerdown',e=>{e.preventDefault();set(1)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>set(0)))});
+const fsb=document.getElementById('fsb');if(document.documentElement.requestFullscreen)fsb.style.display='block';fsb.onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().then(()=>{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}).catch(()=>{})}catch(e){}};
 document.getElementById('mute').onclick=e=>{muted=!muted;if(mg)mg.gain.value=muted?0:.3;e.target.textContent=muted?'🔇':'🔊'};
 document.getElementById('title').onclick=function(){if(g.on)return;g.on=1;music();if(matchMedia('(pointer:coarse)').matches){try{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().then(()=>{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}).catch(()=>{})}catch(e){}}this.style.opacity=0;setTimeout(()=>this.remove(),3100);
  document.getElementById('mute').style.display='block';if(matchMedia('(pointer:coarse)').matches)document.getElementById('pad').style.display='flex'};

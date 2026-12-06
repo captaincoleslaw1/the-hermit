@@ -1,0 +1,14 @@
+{
+  "name": "The Hermit",
+  "short_name": "The Hermit",
+  "description": "A quiet single-file survival game. Gather, craft, fish, and keep the fire alive.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#07090b",
+  "theme_color": "#07090b",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
