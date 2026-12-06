@@ -20,3 +20,4 @@ Made by Thomas.
 ## Updates
 
 - **v2 (Dec 6, 2026):** safe-area insets so the on-screen controls and status bars clear the notch and home bar on phones, fullscreen handling cleaned up, inventory button moved so it no longer crowds the fullscreen and sound buttons.
+- **v3 (Dec 6, 2026):** the game now saves automatically and resumes where you left off (with a restart button in the inventory), you can sleep at the tent at night, cooked fish roasts on a spit by the fire, and a cat wanders in when it smells the cooking. Action buttons moved to a column at the bottom right.
