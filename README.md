@@ -16,3 +16,7 @@ Open the live site (GitHub Pages) or just open `index.html` in any browser. No i
 - **Inventory:** button in the top corner once you have a bag
 
 Made by Thomas.
+
+## Updates
+
+- **v2 (Dec 6, 2026):** safe-area insets so the on-screen controls and status bars clear the notch and home bar on phones, fullscreen handling cleaned up, inventory button moved so it no longer crowds the fullscreen and sound buttons.
