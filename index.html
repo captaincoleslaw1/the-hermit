@@ -49,7 +49,7 @@ canvas{position:fixed;inset:0}
 <script>
 const cv=document.getElementById('c'),cx=cv.getContext('2d'),dk=document.createElement('canvas'),dx=dk.getContext('2d');
 const H=360,GY=290,CAMP=1500,TX=1370,L=320,R=2780;
-let W=640,S=1,T=0,cam=0,mood=0,keyL=0,keyR=0,RM=R,SA=0;
+let W=640,S=1,T=0,cam=0,mood=0,keyL=0,keyR=0,RM=R+200,SA=0;
 const P={x:1455,f:1,m:0};
 const g={arm:0,reqT:0,tb:0,cooked:0,roast:0,cat:null,reset:0,wt:0,fish:0,hook:0,pole:0,menu:0,fishing:0,ft:0,clk:0,cw:0,cuts:0,pot:0,pw:0,s25:0,rt:0,ph2:0,stk:0,stn:0,cs:0,fire:100,stoneOn:0,woodOn:0,wood:0,hits:0,sw:0,canCraft:0,axe:0,dusk:0,dd:0,night:0,nc:0,wk:0,s1st:0,pr:null,on:0,t:0,live:0,opened:0,s1:0,d:0,cap:4,carry:0,bag:0,bars:0,inv:0,fuel:0,fr:55,tired:0,sleeping:0,sT:0,sky:0,done:0,dT:0,food:100,water:100};
 let sticks=[],rocks=[],bagItem=null,th=null;
@@ -59,8 +59,10 @@ function rs(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerH
 addEventListener('resize',rs);rs();
 const trees=[],forest=[],stars=[];
 for(let x=L+30;x<R-60;x+=rnd(90,200))trees.push({x,h:rnd(80,150),w:rnd(34,48)});
-for(let x=R-40;x<R+2700;x+=26)forest.push({x:x+rnd(0,10),h:rnd(130,200),w:rnd(44,64)});
+for(let x=R-40,k=0;x<R+2900;x+=22,k++)forest.push({k,x:x+rnd(0,10),h:rnd(130,200),w:rnd(44,64)});
 for(let i=0;i<70;i++)stars.push([Math.random(),Math.random()*200,Math.random()]);
+const ore=[];for(let x=L+8;x<R+2900;x+=18+Math.random()*34)ore.push({x,y:GY+10+Math.random()*50,t:Math.random()<.42?'c':'s',r:3+Math.random()*5});
+[[CAMP-190,'g'],[CAMP+270,'g'],[CAMP+95,'v'],[CAMP-430,'v']].forEach(([x,t])=>ore.push({x,y:GY+22+Math.random()*26,t,r:4.5}));
 function spawn(){sticks=[];for(let i=0;i<14;i++){sticks.push({x:rnd(L+60,CAMP-260)});sticks.push({x:rnd(CAMP+160,R-380)})}
  rocks=[];if(g.stoneOn)for(let i=0;i<14;i++){rocks.push({x:rnd(L+60,CAMP-260)});rocks.push({x:rnd(CAMP+160,R-380)})}
  bagItem=(g.d>=4&&!g.bag)?{x:rnd(L+200,L+520)}:null}
@@ -137,7 +139,7 @@ function invItems(){if(g.menu){const a=[['Sticks',g.carry+'/12']];if(g.stoneOn)a
  return g.ph2?[['Sticks',g.stk]].concat(g.stoneOn?[['Stones',g.stn]]:[],g.woodOn?[['Wood',g.wood]]:[],[['Water',0],['Food',0]]):[['Sticks',g.carry],['Water',0],['Food',0]]}
 const invb=document.getElementById('invb'),invp=document.getElementById('invp'),invr=document.getElementById('invr'),rst=document.getElementById('rst');rst.onclick=()=>{if(rst.dataset.s){try{localStorage.removeItem('hermit-save')}catch(e){}g.reset=1;location.reload()}else{rst.dataset.s=1;rst.textContent='Tap again to erase your progress';setTimeout(()=>{delete rst.dataset.s;rst.textContent='Restart from the beginning'},4000)}};invb.onclick=()=>{invp.style.display=invp.style.display=='block'?'none':'block'};
 function craft(){g.axe=1;g.canCraft=0;mood=2;say('Finally. An axe.',3.5)}
-function chop(){g.sw=.3;if(++g.hits>=5){g.hits=0;g.cw++;g.cuts++;g.woodOn=1;RM=Math.min(R+1800,R+g.cuts*20);
+function chop(){g.sw=.3;if(++g.hits>=5){g.hits=0;g.cw++;g.cuts++;g.woodOn=1;RM=Math.min(R+2400,R+200+g.cuts*30);
  if(g.cuts==24){g.pot=1;say('A pot! I can gather water with this.',4)}else if(g.cw==12)say('The bag is full')}}
 function sleep(){g.sleeping=1;g.live=0;g.sT=0;g.night=0;g.tired=0;th=null}
 /* icons */
@@ -155,7 +157,7 @@ function invHTML(){let h=tile('stick',g.stk,'Sticks')+tile('stone',g.stn,'Stones
 /* save */
 let svT=0;
 function saveGame(){if(!g.on||!g.opened||g.sleeping||g.reset)return;try{const s=Object.assign({},g);['pr','pk','ih','found','cat'].forEach(k=>delete s[k]);s.fishing=0;localStorage.setItem('hermit-save',JSON.stringify({v:5,g:s,x:P.x,mood,RM}))}catch(e){}}
-function loadSave(){try{const s=JSON.parse(localStorage.getItem('hermit-save'));if(!s||!s.g||!s.g.opened)return;Object.assign(g,s.g);P.x=s.x;mood=s.mood;RM=Math.min(R+1800,R+(g.cuts||0)*20);g.live=1;g.sleeping=0;g.fishing=0;g.roast=0;g.arm=0;g.reqT=0;if((s.v||0)<5){if(g.pole)g.cooked=1;g.fire=Math.min(100,g.fire/10)}if(g.inv&&!g.ph2&&!g.wk)g.tired=1;spawn()}catch(e){}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem('hermit-save'));if(!s||!s.g||!s.g.opened)return;Object.assign(g,s.g);P.x=s.x;mood=s.mood;RM=Math.min(R+2400,R+200+(g.cuts||0)*30);g.live=1;g.sleeping=0;g.fishing=0;g.roast=0;g.arm=0;g.reqT=0;if((s.v||0)<5){if(g.pole)g.cooked=1;g.fire=Math.min(100,g.fire/10)}if(g.inv&&!g.ph2&&!g.wk)g.tired=1;spawn()}catch(e){}}
 try{if(localStorage.getItem('hermit-save'))document.querySelector('#title p').textContent='Tap to continue. Headphones help.'}catch(e){}
 addEventListener('pagehide',saveGame);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
 /* update */
@@ -209,6 +211,8 @@ function draw(){cx.setTransform(S,0,0,S,0,0);const sk=g.sky;
  cx.save();cx.translate(-cam,0);
  trees.forEach(t=>tree(t.x,t.h,t.w));
  cx.fillStyle='#1b1810';cx.fillRect(cam-20,GY,W+40,H-GY);cx.fillStyle='#26301f';cx.fillRect(cam-20,GY,W+40,4);
+ cx.fillStyle='#14110b';cx.fillRect(cam-20,GY+34,W+40,H-GY-34);
+ ore.forEach(o=>{if(o.x<cam-20||o.x>cam+W+20)return;const t=o.t;cx.fillStyle=t=='c'?'#0c0c0e':t=='s'?'#5f5c56':t=='g'?'#e0b43a':'#c9ced6';cx.beginPath();cx.ellipse(o.x,o.y,o.r*1.4,o.r,0,0,7);cx.fill();cx.fillStyle=t=='c'?'#2b2b33':t=='s'?'#7a766e':t=='g'?'#fff0a0':'#ffffff';cx.fillRect(o.x-o.r*.6,o.y-o.r*.5,o.r*.7,o.r*.35);if(t=='g'||t=='v'){cx.globalAlpha=.5+.5*Math.sin(T*3+o.x);cx.fillRect(o.x+o.r,o.y-o.r-2,1.6,5);cx.fillRect(o.x+o.r-1.7,o.y-o.r,5,1.6);cx.globalAlpha=1}});
  cx.fillStyle='#173345';cx.fillRect(cam-40,GY-6,L-14-cam+40,H);cx.fillStyle='#4f7f96';
  for(let i=0;i<8;i++){const x=L-30-((i*47+T*14)%(L-cam+60));cx.fillRect(x,GY+8+i*8,18,1.5)}
  cx.fillStyle='#2b241a';cx.fillRect(L-14,GY-6,14,H);
@@ -242,7 +246,7 @@ function draw(){cx.setTransform(S,0,0,S,0,0);const sk=g.sky;
   if(g.fishing){const b=Math.sin(T*2.2)*2.5,tx=x-34,ty=GY-46+b;cx.strokeStyle='#6b4a2a';cx.lineWidth=1.8;cx.beginPath();cx.moveTo(x-6,GY-20);cx.lineTo(tx,ty);cx.stroke();cx.strokeStyle='#ddd';cx.lineWidth=.7;cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(tx,GY+14+b);cx.stroke();cx.fillStyle='#d44';cx.beginPath();cx.arc(tx,GY+14+b,2,0,7);cx.fill()}
   cx.strokeStyle='#8a6a42';cx.lineWidth=1.6;if(!g.bag){for(let i=0;i<Math.min(g.carry,7);i++){cx.beginPath();cx.moveTo(x+f*9,GY-20);cx.lineTo(x+f*(9+i*1.6-3),GY-34-i);cx.stroke()}}else{for(let i=0;i<Math.min(g.carry,8);i++){cx.beginPath();cx.moveTo(x-f*10-3+(i%4)*2,GY-29);cx.lineTo(x-f*10-5+(i%4)*3+(i>3?2:0),GY-37-(i>3?3:i%3));cx.stroke()}}}
  /* dense forest */
- forest.forEach(t=>{if(t.x>RM-40&&t.x>cam-80&&t.x<cam+W+80)tree(t.x+(t.x<RM+90&&g.sw>0?Math.sin(T*70)*2:0),t.h,t.w)});
+ forest.forEach(t=>{if((t.x>RM-40||t.k%3==0)&&t.x>cam-80&&t.x<cam+W+80)tree(t.x+(t.x<RM+90&&g.sw>0?Math.sin(T*70)*2:0),t.h,t.w)});
  cx.restore();
  /* warm light + darkness */
  const fx=CAMP-cam,fr=g.fr*(1+.04*Math.sin(T*13));
