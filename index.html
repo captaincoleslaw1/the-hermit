@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>The Hermit</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,7 +19,8 @@ canvas{display:block;width:100%;height:100%}
 #pad{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:none;justify-content:flex-start;gap:14px;padding:0 calc(18px + env(safe-area-inset-right,0px)) 0 calc(18px + env(safe-area-inset-left,0px));pointer-events:none}
 #pad button{pointer-events:auto;width:78px;height:78px;border-radius:50%;border:1px solid #ffffff30;background:#ffffff12;color:#ffffff90;font-size:28px}
 #act{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:none;gap:10px;flex-direction:column-reverse;align-items:flex-end}
-#act button{padding:12px 22px;border-radius:26px;border:1px solid #ffffff50;background:#000000b0;color:#e9e4d4;font:italic 18px Georgia,serif}
+#act button.bad{background:#6a1a1ad0;border-color:#e07a6a;color:#ffd0c8}
+#act button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:12px 22px;border-radius:26px;border:1px solid #ffffff50;background:#000000b0;color:#e9e4d4;font:italic 18px Georgia,serif}
 #invb{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:112px;display:none;padding:6px 14px;border-radius:16px;border:1px solid #ffffff40;background:#00000090;color:#e9e4d4;font:italic 14px Georgia,serif}
 #invp{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(88vw,680px);max-height:76vh;overflow:auto;box-sizing:border-box;display:none;background:#000000e6;border:1px solid #ffffff30;border-radius:10px;padding:12px 16px;color:#e9e4d4;font:15px Georgia,serif;line-height:1.7}
 #mute{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:10px;background:none;border:0;color:#ffffff80;font-size:20px;display:none}
@@ -50,7 +51,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d'),dk=document.createE
 const H=360,GY=290,CAMP=1500,TX=1370,L=320,R=2780;
 let W=640,S=1,T=0,cam=0,mood=0,keyL=0,keyR=0,RM=R,SA=0;
 const P={x:1455,f:1,m:0};
-const g={tb:0,cooked:0,roast:0,cat:null,reset:0,wt:0,fish:0,hook:0,pole:0,menu:0,fishing:0,ft:0,clk:0,cw:0,cuts:0,pot:0,pw:0,s25:0,rt:0,ph2:0,stk:0,stn:0,cs:0,fire:100,stoneOn:0,woodOn:0,wood:0,hits:0,sw:0,canCraft:0,axe:0,dusk:0,dd:0,night:0,nc:0,wk:0,s1st:0,pr:null,on:0,t:0,live:0,opened:0,s1:0,d:0,cap:4,carry:0,bag:0,bars:0,inv:0,fuel:0,fr:55,tired:0,sleeping:0,sT:0,sky:0,done:0,dT:0,food:100,water:100};
+const g={arm:0,reqT:0,tb:0,cooked:0,roast:0,cat:null,reset:0,wt:0,fish:0,hook:0,pole:0,menu:0,fishing:0,ft:0,clk:0,cw:0,cuts:0,pot:0,pw:0,s25:0,rt:0,ph2:0,stk:0,stn:0,cs:0,fire:100,stoneOn:0,woodOn:0,wood:0,hits:0,sw:0,canCraft:0,axe:0,dusk:0,dd:0,night:0,nc:0,wk:0,s1st:0,pr:null,on:0,t:0,live:0,opened:0,s1:0,d:0,cap:4,carry:0,bag:0,bars:0,inv:0,fuel:0,fr:55,tired:0,sleeping:0,sT:0,sky:0,done:0,dT:0,food:100,water:100};
 let sticks=[],rocks=[],bagItem=null,th=null;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const mx=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join()+')';
@@ -58,7 +59,7 @@ function rs(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerH
 addEventListener('resize',rs);rs();
 const trees=[],forest=[],stars=[];
 for(let x=L+30;x<R-60;x+=rnd(90,200))trees.push({x,h:rnd(80,150),w:rnd(34,48)});
-for(let x=R-40;x<R+1200;x+=26)forest.push({x:x+rnd(0,10),h:rnd(130,200),w:rnd(44,64)});
+for(let x=R-40;x<R+2700;x+=26)forest.push({x:x+rnd(0,10),h:rnd(130,200),w:rnd(44,64)});
 for(let i=0;i<70;i++)stars.push([Math.random(),Math.random()*200,Math.random()]);
 function spawn(){sticks=[];for(let i=0;i<14;i++){sticks.push({x:rnd(L+60,CAMP-260)});sticks.push({x:rnd(CAMP+160,R-380)})}
  rocks=[];if(g.stoneOn)for(let i=0;i<14;i++){rocks.push({x:rnd(L+60,CAMP-260)});rocks.push({x:rnd(CAMP+160,R-380)})}
@@ -88,12 +89,17 @@ fsb.onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();els
 addEventListener('keydown',e=>{if(e.key=='e'||e.key==' '||e.key=='Enter')doAct(0);if(e.key=='f')doAct(1);if(e.key=='ArrowLeft'||e.key=='a')keyL=1;if(e.key=='ArrowRight'||e.key=='d')keyR=1});
 addEventListener('keyup',e=>{if(e.key=='ArrowLeft'||e.key=='a')keyL=0;if(e.key=='ArrowRight'||e.key=='d')keyR=0});
 [['bl','L'],['br','R']].forEach(([id,k])=>{const b=document.getElementById(id),set=v=>{k=='L'?keyL=v:keyR=v};
- b.addEventListener('pointerdown',e=>{e.preventDefault();set(1)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>set(0)))});
+ b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}set(1)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>set(0)))});
 document.getElementById('mute').onclick=e=>{muted=!muted;if(mg)mg.gain.value=muted?0:.3;e.target.textContent=muted?'🔇':'🔊'};
 document.getElementById('title').onclick=function(){if(g.on)return;g.on=1;loadSave();music();goFS();this.style.opacity=0;setTimeout(()=>this.remove(),3100);
  document.getElementById('mute').style.display='block';if(matchMedia('(pointer:coarse)').matches)document.getElementById('pad').style.display='flex'};
 /* actions */
 const actEl=document.getElementById('act');
+let rep=null;function stopRep(){if(rep){clearInterval(rep);rep=null}}
+actEl.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const i=+b.dataset.i,lb=b.textContent;doAct(i);stopRep();if(/^(Pick up|Chop|Feed)/.test(lb))rep=setInterval(()=>{const p=getPr()[i];if(p&&p[0]==lb)p[1]();else stopRep()},170)});
+addEventListener('pointerup',stopRep);addEventListener('pointercancel',stopRep);addEventListener('blur',stopRep);
+let lastT=0;addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<350&&!(e.target.closest&&e.target.closest('button')))e.preventDefault();lastT=n},{passive:false});
+['gesturestart','gesturechange','dblclick'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
 function doAct(i=0){const p=getPr()[i];if(p)p[1]()}
 function near(a){return a.findIndex(s=>Math.abs(s.x-P.x)<24)}
 function take(a,k){const i=near(a);if(i<0)return;a.splice(i,1);g[k]++;if(g[k]==12)say('The bag is full');
@@ -104,12 +110,12 @@ function getPr(){const r=[];if(!g.ph2||!g.live||g.sleeping)return r;
  const nt=Math.abs(P.x-TX)<46,nf=Math.abs(P.x-CAMP)<44;
  if(nt&&g.hook&&!g.pole&&g.stk>=100)r.push(['Craft Fishing Pole',craftPole]);
  if(nt&&g.night)r.push(['Sleep',sleep]);
- if(nt&&g.cooked&&!g.tb&&g.wood>=50&&g.stn>=50)r.push(['Build Crafting Table',buildTable]);
+ if(nt&&g.cooked&&!g.tb)r.push(['Build Crafting Table',buildTable,g.wood>=40&&g.stn>=40?'':'bad']);
  if(nt&&g.canCraft&&!g.axe)r.push(['Craft Axe',craft]);
  if(nt&&(g.carry>0||g.cs>0||g.cw>0))r.push(['Stash',stash]);
  if(nf&&g.pw)r.push(['Boil water',boil]);
  if(nf&&g.fish>0)r.push(['Cook fish',cook]);
- if(nf&&(g.cw>0||g.wood>0))r.push(['Feed fire',feed]);
+ if(nf&&g.fire<100&&(g.cw>0||g.wood>0))r.push(['Feed fire',feed]);
  if(g.pot&&!g.pw&&Math.abs(P.x-L)<30)r.push(['Gather water',gather]);
  if(g.pole&&!g.fishing&&Math.abs(P.x-L)<30)r.push(['Go Fishing',goFish]);
  if(g.carry<12&&near(sticks)>=0)r.push(['Pick up stick',()=>take(sticks,'carry')]);
@@ -120,18 +126,18 @@ function stash(){g.stk+=g.carry;g.stn+=g.cs;g.wood+=g.cw;g.carry=g.cs=g.cw=0;
  if(g.stk>=50&&!g.stoneOn){g.stoneOn=1;spawn();setTimeout(()=>say('I wish I had an Axe'),600)}
  if(g.stk>=100&&g.stn>=50&&!g.canCraft&&!g.axe){g.canCraft=1;setTimeout(()=>say('I think I can make an Axe'),600)}
  if(g.wood>=25&&!g.s25){g.s25=1;say("I'm gonna need fresh water",3.5)}}
-function feed(){let n=g.cw;g.cw=0;if(!n){n=Math.min(12,g.wood);g.wood-=n}g.fire=Math.min(1000,g.fire+n)}
+function feed(){if(g.fire>=100)return;if(g.cw>0)g.cw--;else if(g.wood>0)g.wood--;else return;g.fire=Math.min(100,g.fire+1)}
 function gather(){g.pw=1;g.fishing=0;if(++g.wt==4&&!g.hook){g.hook=1;g.found={a:0};say('My lucky day',3.5)}else say('Fresh water. Back to the fire.',3)}
 function boil(){g.pw=0;g.water=Math.min(100,g.water+25)}
-function cook(){g.fish--;g.food=Math.min(100,g.food+25);g.roast=60;g.cooked=1}
-function buildTable(){g.tb=1;say('A crafting table.',3)}
+function cook(){g.fish--;g.food=Math.min(100,g.food+25);g.roast=60;if(!g.cooked){g.cooked=1;setTimeout(()=>say('Time to build'),1500)}}
+function buildTable(){if(!g.arm){g.arm=1;g.reqT=7;return}if(g.wood>=40&&g.stn>=40){g.tb=1;g.arm=0;g.reqT=0;say('A crafting table.',3)}else g.reqT=7}
 function craftPole(){g.pole=1;g.menu=1;say('A fishing pole. Now I can fish.',3.5)}
 function goFish(){g.fishing=1;g.ft=rnd(3,30);P.f=-1}
 function invItems(){if(g.menu){const a=[['Sticks',g.carry+'/12']];if(g.stoneOn)a.push(['Stones',g.cs+'/12']);if(g.axe)a.push(['Wood',g.cw+'/12']);if(g.pot)a.push(['Water',g.pw?1:0]);a.push(['Food',g.fish]);return a}
  return g.ph2?[['Sticks',g.stk]].concat(g.stoneOn?[['Stones',g.stn]]:[],g.woodOn?[['Wood',g.wood]]:[],[['Water',0],['Food',0]]):[['Sticks',g.carry],['Water',0],['Food',0]]}
 const invb=document.getElementById('invb'),invp=document.getElementById('invp'),invr=document.getElementById('invr'),rst=document.getElementById('rst');rst.onclick=()=>{if(rst.dataset.s){try{localStorage.removeItem('hermit-save')}catch(e){}g.reset=1;location.reload()}else{rst.dataset.s=1;rst.textContent='Tap again to erase your progress';setTimeout(()=>{delete rst.dataset.s;rst.textContent='Restart from the beginning'},4000)}};invb.onclick=()=>{invp.style.display=invp.style.display=='block'?'none':'block'};
 function craft(){g.axe=1;g.canCraft=0;mood=2;say('Finally. An axe.',3.5)}
-function chop(){g.sw=.3;if(++g.hits>=5){g.hits=0;g.cw++;g.cuts++;g.woodOn=1;RM=Math.min(R+800,R+g.cuts*8);
+function chop(){g.sw=.3;if(++g.hits>=5){g.hits=0;g.cw++;g.cuts++;g.woodOn=1;RM=Math.min(R+1800,R+g.cuts*20);
  if(g.cuts==24){g.pot=1;say('A pot! I can gather water with this.',4)}else if(g.cw==12)say('The bag is full')}}
 function sleep(){g.sleeping=1;g.live=0;g.sT=0;g.night=0;g.tired=0;th=null}
 /* icons */
@@ -148,8 +154,8 @@ const tile=(k,n,l)=>'<div class="it">'+IC[k]+'<b>'+n+'</b><span>'+l+'</span></di
 function invHTML(){let h=tile('stick',g.stk,'Sticks')+tile('stone',g.stn,'Stones')+tile('wood',g.wood,'Wood')+tile('water',g.pw?1:0,'Water')+tile('fish',g.fish,'Food');if(g.axe)h+=tile('axe',1,'Axe');if(g.pole)h+=tile('pole',1,'Fishing pole');if(g.tb)h+=tile('table',1,'Crafting table');return h}
 /* save */
 let svT=0;
-function saveGame(){if(!g.on||!g.opened||g.sleeping||g.reset)return;try{const s=Object.assign({},g);['pr','pk','ih','found','cat'].forEach(k=>delete s[k]);s.fishing=0;localStorage.setItem('hermit-save',JSON.stringify({g:s,x:P.x,mood,RM}))}catch(e){}}
-function loadSave(){try{const s=JSON.parse(localStorage.getItem('hermit-save'));if(!s||!s.g||!s.g.opened)return;Object.assign(g,s.g);P.x=s.x;mood=s.mood;RM=s.RM;g.live=1;g.sleeping=0;g.fishing=0;g.roast=0;if(g.inv&&!g.ph2&&!g.wk)g.tired=1;spawn()}catch(e){}}
+function saveGame(){if(!g.on||!g.opened||g.sleeping||g.reset)return;try{const s=Object.assign({},g);['pr','pk','ih','found','cat'].forEach(k=>delete s[k]);s.fishing=0;localStorage.setItem('hermit-save',JSON.stringify({v:5,g:s,x:P.x,mood,RM}))}catch(e){}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem('hermit-save'));if(!s||!s.g||!s.g.opened)return;Object.assign(g,s.g);P.x=s.x;mood=s.mood;RM=Math.min(R+1800,R+(g.cuts||0)*20);g.live=1;g.sleeping=0;g.fishing=0;g.roast=0;g.arm=0;g.reqT=0;if((s.v||0)<5){if(g.pole)g.cooked=1;g.fire=Math.min(100,g.fire/10)}if(g.inv&&!g.ph2&&!g.wk)g.tired=1;spawn()}catch(e){}}
 try{if(localStorage.getItem('hermit-save'))document.querySelector('#title p').textContent='Tap to continue. Headphones help.'}catch(e){}
 addEventListener('pagehide',saveGame);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
 /* update */
@@ -169,9 +175,9 @@ function upd(dt){if(!g.on)return;g.t+=dt;
  if(g.bars){g.water=Math.max(0,g.water-.03*dt);g.food=Math.max(0,g.food-.02*dt)}
  if(g.tired&&!g.sleeping&&Math.abs(P.x-TX)<30){g.sleeping=1;g.tired=0;g.live=0;g.sT=0;th=null}
  if(g.sleeping){g.sT+=dt;g.sky=Math.max(0,Math.min(1,(g.sT-3)/7));
-  if(g.sT>10.5){g.sleeping=0;g.live=1;g.ph2=1;g.clk=Math.ceil(g.clk/600)*600;if(!g.wk){g.wk=1;g.fire=1000;say('Made it through the night',4)}else say('Made it through another night',3.5)}}
+  if(g.sT>10.5){g.sleeping=0;g.live=1;g.ph2=1;g.clk=Math.ceil(g.clk/600)*600;if(!g.wk){g.wk=1;g.fire=100;say('Made it through the night',4)}else say('Made it through another night',3.5)}}
  if(g.sw>0)g.sw-=dt;
- if(g.ph2){g.fire=Math.max(0,g.fire-.2*dt);g.fuel=g.fire*.04;
+ if(g.ph2){g.fire=Math.max(0,g.fire-.02*dt);g.fuel=g.fire*.4;
   g.rt-=dt;if(g.rt<=0){g.rt=1.5;const sx=()=>Math.random()<.5?rnd(L+60,CAMP-260):rnd(CAMP+160,R-380);if(sticks.length<30)sticks.push({x:sx()});if(g.stoneOn&&rocks.length<30)rocks.push({x:sx()})}}
  if(g.ph2&&!g.sleeping){g.clk+=dt;const c=g.clk%600;g.sky=c<330?1:c<360?1-(c-330)/30:c<570?0:(c-570)/30;g.night=c>=360&&c<570}
  if(g.fishing){g.ft-=dt;if(dir!=0)g.fishing=0;else if(g.ft<=0){g.fishing=0;g.fish++;say('A fish!',2.5)}}
@@ -180,9 +186,10 @@ function upd(dt){if(!g.on)return;g.t+=dt;
  if(g.roast>0&&!g.cat)g.cat={x:CAMP+420,f:-1,w:1};
  if(g.cat){const c=g.cat,tx=g.roast>0?CAMP+52:CAMP+460,d=tx-c.x;if(Math.abs(d)>2){c.x+=Math.sign(d)*45*dt;c.f=Math.sign(d);c.w=1}else c.w=0;if(g.roast<=0&&c.x>=CAMP+455)g.cat=null}
  if(g.found)g.found.a+=dt;
+ if(g.reqT>0){g.reqT-=dt;if(g.reqT<=0)g.arm=0}
  invb.style.display=g.menu?'block':'none';if(!g.menu)invp.style.display='none';else if(invp.style.display=='block'){const h=invHTML();if(h!=g.ih){g.ih=h;invr.innerHTML=h}}
- const pr=getPr(),key=pr.map(p=>p[0]).join('|');g.pr=pr;
- if(key!=g.pk){g.pk=key;actEl.innerHTML='';pr.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[0];b.onclick=()=>doAct(i);actEl.appendChild(b)});actEl.style.display=pr.length?'flex':'none'}}
+ const pr=getPr(),key=pr.map(p=>p[0]+(p[2]||'')).join('|');g.pr=pr;
+ if(key!=g.pk){g.pk=key;actEl.innerHTML='';pr.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[0];b.dataset.i=i;b.className=p[2]||'';actEl.appendChild(b)});actEl.style.display=pr.length?'flex':'none'}}
 /* draw */
 function tree(x,h,w){cx.fillStyle='#2a1f17';cx.fillRect(x-3,GY-h*.3,6,h*.3);cx.fillStyle='#16281d';
  for(let i=0;i<3;i++){const by=GY-h*.22-i*h*.22,ww=w*(1-i*.22);cx.beginPath();cx.moveTo(x-ww/2,by);cx.lineTo(x+ww/2,by);cx.lineTo(x,by-h*.38);cx.fill()}}
@@ -192,7 +199,7 @@ function bubble(txt,x,y,a){cx.save();cx.globalAlpha=a;cx.font='italic 14px Georg
  cx.fillStyle='#2a251e';cx.textAlign='center';cx.fillText(txt,x,y-11);cx.restore()}
 function bar(x,y,v,c,l){cx.fillStyle='#ffffff18';cx.fillRect(x,y,90,6);cx.fillStyle=c;cx.fillRect(x,y,90*v/100,6);cx.fillStyle='#ffffffa0';cx.font='10px Georgia';cx.textAlign='left';cx.fillText(l,x+96,y+6)}
 function draw(){cx.setTransform(S,0,0,S,0,0);const sk=g.sky;
- cam=Math.max(L-60,Math.min(RM+100-W,P.x-W/2));
+ cam=Math.max(L-700,Math.min(RM+100-W,P.x-W/2));
  const gr=cx.createLinearGradient(0,0,0,GY);gr.addColorStop(0,mx([5,7,12],[70,115,160],sk));gr.addColorStop(1,mx([12,17,26],[245,175,115],sk));
  cx.fillStyle=gr;cx.fillRect(0,0,W,H);
  if(sk<.7){cx.fillStyle='#fff';stars.forEach(s=>{cx.globalAlpha=(1-sk)*.5*s[2];cx.fillRect(s[0]*W,s[1],1.4,1.4)});cx.globalAlpha=1}
@@ -235,7 +242,7 @@ function draw(){cx.setTransform(S,0,0,S,0,0);const sk=g.sky;
   if(g.fishing){const b=Math.sin(T*2.2)*2.5,tx=x-34,ty=GY-46+b;cx.strokeStyle='#6b4a2a';cx.lineWidth=1.8;cx.beginPath();cx.moveTo(x-6,GY-20);cx.lineTo(tx,ty);cx.stroke();cx.strokeStyle='#ddd';cx.lineWidth=.7;cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(tx,GY+14+b);cx.stroke();cx.fillStyle='#d44';cx.beginPath();cx.arc(tx,GY+14+b,2,0,7);cx.fill()}
   cx.strokeStyle='#8a6a42';cx.lineWidth=1.6;if(!g.bag){for(let i=0;i<Math.min(g.carry,7);i++){cx.beginPath();cx.moveTo(x+f*9,GY-20);cx.lineTo(x+f*(9+i*1.6-3),GY-34-i);cx.stroke()}}else{for(let i=0;i<Math.min(g.carry,8);i++){cx.beginPath();cx.moveTo(x-f*10-3+(i%4)*2,GY-29);cx.lineTo(x-f*10-5+(i%4)*3+(i>3?2:0),GY-37-(i>3?3:i%3));cx.stroke()}}}
  /* dense forest */
- forest.forEach(t=>{if(t.x>RM-40)tree(t.x+(t.x<RM+90&&g.sw>0?Math.sin(T*70)*2:0),t.h,t.w)});
+ forest.forEach(t=>{if(t.x>RM-40&&t.x>cam-80&&t.x<cam+W+80)tree(t.x+(t.x<RM+90&&g.sw>0?Math.sin(T*70)*2:0),t.h,t.w)});
  cx.restore();
  /* warm light + darkness */
  const fx=CAMP-cam,fr=g.fr*(1+.04*Math.sin(T*13));
@@ -250,9 +257,10 @@ function draw(){cx.setTransform(S,0,0,S,0,0);const sk=g.sky;
  if(g.sleeping){const s=g.sT,al=s<2?s/2:s<3?1:Math.max(0,1-(s-3)/2.5);cx.fillStyle='rgba(0,0,0,'+al+')';cx.fillRect(0,0,W,H)}
  /* ui */
  if(g.bars){bar(14+SA,14,g.water,'#4f8fb0','Water');bar(14+SA,28,g.food,'#b07a3a','Food')}
- if(g.ph2){bar(14+SA,42,g.fire/10,'#e8742a','Fire');cx.fillStyle='#ffffffb0';cx.font='11px Georgia';cx.textAlign='center';if(!g.menu)cx.fillText('Bag: sticks '+g.carry+'/12'+(g.stoneOn?'  stones '+g.cs+'/12':'')+(g.axe?'  wood '+g.cw+'/12':''),W/2,H-54)}
+ if(g.ph2){bar(14+SA,42,g.fire,'#e8742a','Fire');cx.fillStyle='#ffffffb0';cx.font='11px Georgia';cx.textAlign='center';if(!g.menu)cx.fillText('Bag: sticks '+g.carry+'/12'+(g.stoneOn?'  stones '+g.cs+'/12':'')+(g.axe?'  wood '+g.cw+'/12':''),W/2,H-54)}
  if(g.inv){const it=invItems();it.forEach((v,i)=>{const x=W/2-it.length*29+i*58,y=H-46;cx.fillStyle='#ffffff14';cx.beginPath();cx.roundRect(x,y,52,34,6);cx.fill();
   cx.strokeStyle='#ffffff30';cx.lineWidth=1;cx.stroke();cx.fillStyle='#e9e4d4';cx.textAlign='center';cx.font='10px Georgia';cx.fillText(v[0],x+26,y+13);cx.font='14px Georgia';cx.fillText(v[1],x+26,y+28)})}
+ if(g.reqT>0){const x=W/2,y=70;cx.save();cx.fillStyle='#000000c0';cx.beginPath();cx.roundRect(x-125,y-34,250,78,10);cx.fill();cx.textAlign='center';cx.fillStyle='#e9e4d4';cx.font='italic 14px Georgia';cx.fillText('Crafting Table needs',x,y-12);cx.font='14px Georgia';cx.fillStyle=g.wood>=40?'#9fd49a':'#e07a6a';cx.fillText('40 wood  (you have '+g.wood+')',x,y+8);cx.fillStyle=g.stn>=40?'#9fd49a':'#e07a6a';cx.fillText('40 stones  (you have '+g.stn+')',x,y+28);cx.restore()}
  if(g.found){const a=Math.min(1,g.found.a*2,(5-g.found.a)*2);if(a<=0)g.found=null;else{cx.save();cx.globalAlpha=a;const x=W/2,y=80;cx.fillStyle='#000000c0';cx.beginPath();cx.roundRect(x-110,y-30,220,70,10);cx.fill();cx.strokeStyle='#d8d2c0';cx.lineWidth=2;cx.beginPath();cx.moveTo(x-80,y-20);cx.lineTo(x-80,y+8);cx.arc(x-86,y+8,6,0,Math.PI);cx.stroke();cx.fillStyle='#e9e4d4';cx.font='italic 14px Georgia';cx.textAlign='left';cx.fillText('Found: a fishing hook',x-62,y-2);cx.fillText('and line',x-62,y+16);cx.restore()}}
  if(th){const al=Math.min(1,th.a*3,(th.d-th.a)*3),px=(g.sleeping?TX:P.x)-cam;bubble(th.t,Math.max(70,Math.min(W-70,px)),GY-(g.sleeping?70:64),Math.max(0,al))}
  if(g.done&&g.dT>5&&g.dT<14){cx.globalAlpha=Math.min(1,(g.dT-5)/2,(14-g.dT)/2);cx.fillStyle='#fff';cx.font='italic 13px Georgia';cx.textAlign='center';cx.fillText('The woods go on. More of the story is coming.',W/2,60);cx.globalAlpha=1}}
