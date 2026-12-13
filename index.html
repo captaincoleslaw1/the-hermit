@@ -21,6 +21,14 @@ canvas{display:block;width:100%;height:100%}
 #act{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:none;gap:10px;flex-direction:column-reverse;align-items:flex-end}
 #act button.bad{background:#6a1a1ad0;border-color:#e07a6a;color:#ffd0c8}
 #act button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:12px 22px;border-radius:26px;border:1px solid #ffffff50;background:#000000b0;color:#e9e4d4;font:italic 18px Georgia,serif}
+#dpad{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:none;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:8px;z-index:5}
+#dpad button{width:58px;height:58px;border-radius:14px;border:1px solid #ffffff50;background:#000000b0;color:#e9e4d4;font-size:22px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#dpad button.bad{background:#6a1a1ad0;border-color:#e07a6a;color:#ffd0c8}
+#dpad [data-d=u]{grid-column:2;grid-row:1}
+#dpad [data-d=l]{grid-column:1;grid-row:2}
+#dpad [data-d=d]{grid-column:2;grid-row:2}
+#dpad [data-d=r]{grid-column:3;grid-row:2}
+body.dp #act{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 #invb{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:112px;display:none;padding:6px 14px;border-radius:16px;border:1px solid #ffffff40;background:#00000090;color:#e9e4d4;font:italic 14px Georgia,serif}
 #invp{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(88vw,680px);max-height:76vh;overflow:auto;box-sizing:border-box;display:none;background:#000000e6;border:1px solid #ffffff30;border-radius:10px;padding:34px 16px 12px;color:#e9e4d4;font:15px Georgia,serif;line-height:1.7}
 #mute{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:10px;background:none;border:0;color:#ffffff80;font-size:20px;display:none}
@@ -52,7 +60,7 @@ canvas{position:fixed;inset:0}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="pad"><button id="bl">◀</button><button id="br">▶</button></div>
-<button id="mute" aria-label="Toggle sound">🔊</button><button id="fsb" aria-label="Toggle fullscreen">⛶</button><div id="act"></div><div id="mnu"></div><button id="invb">Inventory</button><div id="invp"><div id="invr"></div><button id="rst" title="Hold to restart">Restart</button><div style="opacity:.5;font-size:12px;margin-top:8px;text-align:center">Saves automatically</div></div>
+<button id="mute" aria-label="Toggle sound">🔊</button><button id="fsb" aria-label="Toggle fullscreen">⛶</button><div id="act"></div><div id="mnu"></div><div id="dpad"><button data-d='u'>▲</button><button data-d='l'>◀</button><button data-d='d'>▼</button><button data-d='r'>▶</button></div><button id="invb">Inventory</button><div id="invp"><div id="invr"></div><button id="rst" title="Hold to restart">Restart</button><div style="opacity:.5;font-size:12px;margin-top:8px;text-align:center">Saves automatically</div></div>
 <div id="title"><h1>THE HERMIT</h1><p>Tap to begin. Headphones help.</p><p style="margin-top:1.2em;font-size:13px;opacity:.35">For true full screen: open in Safari, Share -> Add to Home Screen, then launch it from there.</p></div>
 <div id="rotate"><div class="ric">📱</div><h2>ROTATE TO LANDSCAPE</h2><p>The Hermit is played sideways.</p></div>
 <script>
@@ -100,7 +108,7 @@ function goFS(){if(matchMedia('(pointer:coarse)').matches)reqFS()}
 if(de.requestFullscreen)fsb.style.display='block';
 fsb.onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else reqFS()}catch(e){}};
 /* input */
-addEventListener('keydown',e=>{if(e.key=='e'||e.key==' '||e.key=='Enter')doAct(0);if(e.key=='f')doAct(1);if(e.key=='ArrowLeft'||e.key=='a')keyL=1;if(e.key=='ArrowRight'||e.key=='d')keyR=1});
+addEventListener('keydown',e=>{if(e.key=='e'||e.key==' '||e.key=='Enter')doAct(0);if(e.key=='f')doAct(1);if((e.key=='ArrowDown'||e.key=='s')&&dState())dAct('d');if((e.key=='ArrowUp'||e.key=='w')&&dState())dAct('u');if(e.key=='ArrowLeft'||e.key=='a')keyL=1;if(e.key=='ArrowRight'||e.key=='d')keyR=1});
 addEventListener('keyup',e=>{if(e.key=='ArrowLeft'||e.key=='a')keyL=0;if(e.key=='ArrowRight'||e.key=='d')keyR=0});
 [['bl','L'],['br','R']].forEach(([id,k])=>{const b=document.getElementById(id),set=v=>{k=='L'?keyL=v:keyR=v};
  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}set(1)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>set(0)))});
@@ -121,14 +129,14 @@ function take(a,k){const i=near(a);if(i<0)return;a.splice(i,1);g[k]++;if(g[k]==c
  
  }
 function getPr(){const r=[];if(!g.ph2||!g.live||g.sleeping)return r;
- if(g.ug)return minePr();
+ if(g.ug)return [];
  const nt=Math.abs(P.x-TX)<46,nf=Math.abs(P.x-CAMP)<44;
  if(nt&&g.hook&&!g.pole&&g.stk>=100)r.push(['Craft Fishing Pole',craftPole]);
  
  if(nt&&g.cooked&&!g.tb)r.push(['Build Crafting Table',buildTable,g.wood>=40&&g.stn>=40?'':'bad']);
  if(nt&&g.canCraft&&!g.axe)r.push(['Craft Axe',craft]);
  if(nt&&g.ph2)r.push(['Shelter',()=>openMenu('shelter')]);
- if(g.shovel&&Math.abs(P.x-DX)<34)r.push(mined.has(11)?['Climb down',()=>{g.ug=1;g.ur=0;P.x=DX}]:['Dig',()=>digAt(11,0,'d'),digRed(11,0,'d')?'bad':'']);
+ 
  if(g.tb&&Math.abs(P.x-(TX-130))<44)r.push(['Craft',()=>openMenu('craft')]);
  const sb=bushes.find(b=>b.sp&&!g.spade&&!g.shovel&&lv(P.x)==5&&Math.abs(b.x-P.x)<34);if(sb)r.push(['Search bush',()=>{g.spade=1;say('A spade!',3)}]);
  if(g.ladders>0){const k=lv(P.x)+1,bx=SX[k-1];if(bx!==undefined&&!g.lad[k]&&bx-P.x>=0&&bx-P.x<36)r.push(['Place ladder ('+g.ladders+')',placeLadder])}
@@ -273,7 +281,7 @@ function breakCell(c,r,dn){const k=r*1000+c;mined.add(k);g.mined.push(k);const o
  if(o){const amt=oreAmt(c,r),take=Math.min(amt,10-bt());if(take>0)g.bore[o]=(g.bore[o]||0)+take;if(take<amt&&g.t-(g.bT||0)>6){g.bT=g.t;say('My bag is full',2.5)}}
  if(dn=='d'){g.ladders--;mlad.add(k);g.mlad.push(k);g.ug=1;g.ur=r;P.x=L+c*40+20}}
 function climbUp(){const r=g.ur,c=Math.floor((P.x-L)/40);if(r==0){g.ug=0;P.x=L+c*40+20;P.y=GY}else g.ur=r-1}
-function ugMove(dir,dt){const r=g.ur,c0=Math.floor((P.x-L)/40);let nx=P.x+dir*100*dt;const c=Math.floor((nx-L)/40);if(c!=c0&&!op(c,r))nx=dir>0?L+(c0+1)*40-1:L+c0*40+1;P.x=nx;P.y+=(GY+40*(r+1)-P.y)*Math.min(1,dt*9)}
+function ugMove(dir,dt){const r=g.ur,c0=Math.floor((P.x-L)/40);let nx=P.x+dir*100*dt;const c=Math.floor((nx-L)/40);if(c!=c0&&!op(c,r)){nx=dir>0?L+(c0+1)*40-1:L+c0*40+1;g.dgT=(g.dgT||0)-dt;if(g.dgT<=0&&c>=0&&c<=colMax()){g.dgT=.17;digAt(c,r,dir>0?'r':'l')}}P.x=nx;P.y+=(GY+40*(r+1)-P.y)*Math.min(1,dt*9)}
 function minePr(){const r=g.ur,c=Math.floor((P.x-L)/40),o=[];
  if(r<99&&!op(c,r+1))o.push(['Dig down',()=>digAt(c,r+1,'d'),digRed(c,r+1,'d')?'bad':'']);
  if(c>0&&!op(c-1,r))o.push(['Dig left',()=>digAt(c-1,r,'l')]);
@@ -317,6 +325,18 @@ function invHTML(){const it=[],rs=[];
  Object.keys(g.ores).forEach(k=>{if(g.ores[k]>0&&OT[k])rs.push(tile('o_'+k,g.ores[k],ONAME[k]))});
  const sec=(t,a)=>`<div class='sec'>${t}</div><div class='gr'>${a.length?a.join(''):`<span style='opacity:.4;font-style:italic'>Nothing yet</span>`}</div>`;
  return sec('Items',it)+sec('Resources',rs)}
+/* directional arrows */
+const dpad=document.getElementById('dpad');
+function dState(){if(g.ug){const r=g.ur,c=Math.floor((P.x-L)/40);return{u:mlad.has(r*1000+c),d:r<99,l:c>0,r:c<colMax()}}
+ if(g.ph2&&g.live&&!g.sleeping&&g.shovel&&Math.abs(P.x-DX)<34)return{d:1};return null}
+function dRed(){if(g.ug){const c=Math.floor((P.x-L)/40);return !op(c,g.ur+1)&&digRed(c,g.ur+1,'d')}return !mined.has(11)&&digRed(11,0,'d')}
+function dAct(k){if(!g.live||g.sleeping)return;
+ if(!g.ug){if(k=='d'&&Math.abs(P.x-DX)<34){if(mined.has(11)){g.ug=1;g.ur=0;P.x=DX}else digAt(11,0,'d')}return}
+ const r=g.ur,c=Math.floor((P.x-L)/40);
+ if(k=='u'){if(mlad.has(r*1000+c))climbUp()}
+ else if(k=='d'){if(op(c,r+1)){if(mlad.has((r+1)*1000+c))g.ur++}else if(r<99)digAt(c,r+1,'d')}
+ else{const dc=k=='l'?-1:1,n=c+dc;if(n<0||n>colMax())return;P.f=dc;if(op(n,r))ugMove(dc,.14);else digAt(n,r,k)}}
+dpad.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const k=b.dataset.d;dAct(k);stopRep();rep=setInterval(()=>dAct(k),170)});
 /* save */
 let svT=0;
 function saveGame(){if(!g.on||!g.opened||g.sleeping||g.reset)return;try{const s=Object.assign({},g);['pr','pk','ih','found','cat'].forEach(k=>delete s[k]);s.fishing=0;localStorage.setItem('hermit-save',JSON.stringify({v:5,g:s,x:P.x,mood,RM}))}catch(e){}}
@@ -353,6 +373,7 @@ function upd(dt){if(!g.on)return;g.t+=dt;
  if(g.roast>0&&!g.cat)g.cat={x:CAMP+420,f:-1,w:1};
  if(g.cat){const c=g.cat,tx=g.roast>0?CAMP+52:CAMP+460,d=tx-c.x;if(Math.abs(d)>2){c.x+=Math.sign(d)*45*dt;c.f=Math.sign(d);c.w=1}else c.w=0;if(g.roast<=0&&c.x>=CAMP+455)g.cat=null}
  if(g.found)g.found.a+=dt;
+ {const ds=dState();document.body.classList.toggle('dp',!!ds);dpad.style.display=ds?'grid':'none';if(ds){const b=dpad.children;b[0].style.display=ds.u?'':'none';b[1].style.display=ds.l?'':'none';b[2].style.display=ds.d?'':'none';b[3].style.display=ds.r?'':'none';b[2].classList.toggle('bad',!!dRed())}}
  camY+=((P.y>GY?-(P.y-GY)-Math.min(50,P.y-GY):Math.max(0,GY-P.y-60))-camY)*Math.min(1,dt*5);updFish(dt);
  if(mk){const ok=mk=='craft'?Math.abs(P.x-(TX-130))<50:Math.abs(P.x-TX)<50;if(!ok)closeMenu();else rmenu()}
  flt.forEach(f=>f.a+=dt);flt=flt.filter(f=>f.a<.9);if(g.glow>0)g.glow-=dt;
